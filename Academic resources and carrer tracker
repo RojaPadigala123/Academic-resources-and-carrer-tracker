@@ -1,0 +1,96 @@
+import sqlite3
+
+# Connect to database
+conn = sqlite3.connect("academic_tracker.db")
+cur = conn.cursor()
+
+# Create tables
+cur.execute("""
+CREATE TABLE IF NOT EXISTS resources(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT,
+    category TEXT,
+    link TEXT
+)""")
+
+cur.execute("""
+CREATE TABLE IF NOT EXISTS career(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    skill TEXT,
+    certification TEXT,
+    project TEXT,
+    job_status TEXT
+)""")
+
+conn.commit()
+
+# ---------------- Functions ---------------- #
+def add_resource():
+    title = input("Enter Resource Title: ")
+    category = input("Enter Category (Notes/Books/Papers/Links): ")
+    link = input("Enter File Path/URL: ")
+
+    cur.execute("INSERT INTO resources(title, category, link) VALUES (?, ?, ?)", 
+                (title, category, link))
+    conn.commit()
+    print("Resource Added Successfully!\n")
+
+
+def view_resources():
+    cur.execute("SELECT * FROM resources")
+    rows = cur.fetchall()
+    print("\n--- Academic Resources ---")
+    for row in rows:
+        print(row)
+    print()
+
+
+def add_career():
+    skill = input("Enter Skill: ")
+    certification = input("Enter Certification: ")
+    project = input("Enter Project Name: ")
+    job = input("Job Application Status (Applied/Interview/Selected/Rejected): ")
+
+    cur.execute("INSERT INTO career(skill, certification, project, job_status) VALUES (?, ?, ?, ?)",
+                (skill, certification, project, job))
+    conn.commit()
+    print("Career Data Added Successfully!\n")
+
+
+def view_career():
+    cur.execute("SELECT * FROM career")
+    rows = cur.fetchall()
+    print("\n--- Career Tracker ---")
+    for row in rows:
+        print(row)
+    print()
+
+
+# ---------------- Main Menu ---------------- #
+while True:
+    print("""
+==== Academic Resources & Career Tracker ====
+1. Add Academic Resource
+2. View Academic Resources
+3. Add Career Progress
+4. View Career Progress
+5. Exit
+""")
+
+    choice = input("Enter Choice: ")
+
+    if choice == "1":
+        add_resource()
+    elif choice == "2":
+        view_resources()
+    elif choice == "3":
+        add_career()
+    elif choice == "4":
+        view_career()
+    elif choice == "5":
+        print("Exiting... Thank you!")
+        break
+    else:
+        print("Invalid choice! Try again.\n")
+
+conn.close()
